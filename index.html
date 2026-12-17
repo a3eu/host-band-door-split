@@ -861,6 +861,7 @@
             let scrolled = 0;
             input.addEventListener('wheel', e => {
                 if (document.activeElement !== input || e.ctrlKey || !e.deltaY) return;
+                if (e.deltaY > 0 && Number(input.value) <= Number(input.min)) return; // at the minimum, scroll the page
                 e.preventDefault();
 
                 const delta = e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? e.deltaY : e.deltaY * WHEEL_PIXELS_PER_STEP;
