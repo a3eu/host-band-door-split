@@ -1143,14 +1143,21 @@
             }
         }
 
+        function isLoss(item) {
+            return item.datasetIndex >= 2 && Math.round(tooltipAmount(item)) < 0;
+        }
+
         function tooltipLabel(item) {
-            return TOOLTIP_LABELS[item.datasetIndex] + ': ' + formatWholeDollars(tooltipAmount(item));
+            const label = TOOLTIP_LABELS[item.datasetIndex];
+            const amount = tooltipAmount(item);
+            if (isLoss(item)) return label.replace('Profit', 'Loss') + ': ' + formatWholeDollars(-amount);
+            return label + ': ' + formatWholeDollars(amount);
         }
 
         // Profit is green and loss is red, in lighter shades that read on the dark tooltip
         function tooltipTextColor(item) {
             if (item.datasetIndex < 2) return '#ffffff';
-            return Math.round(tooltipAmount(item)) >= 0 ? '#86dca0' : '#ffa3a3';
+            return isLoss(item) ? '#ffa3a3' : '#86dca0';
         }
 
         // Create the revenue sweep chart
