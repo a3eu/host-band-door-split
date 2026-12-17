@@ -652,6 +652,8 @@
             if (input.value === '' || Number(input.value) !== readMoney(input)) input.value = readMoney(input);
         }
         
+        const HALF_CENT = 0.005; // smaller differences are floating-point rounding
+        
         // Attendance the user picked. Kept separately so that a temporarily low capacity
         // (such as while typing "300") doesn't lose it.
         let chosenAttendees = Number(inputs.attendees.value);
@@ -921,7 +923,7 @@
             
             // Step 2 calculations (H column)
             const bandStillOwed = bandBreakEven - step1ToBand; // can be met in step 1 already
-            const step2Threshold = bandStillOwed > 0 ? bandStillOwed / step2BandFraction : 0; // H6 = (B2-E12)/H4
+            const step2Threshold = bandStillOwed > HALF_CENT ? bandStillOwed / step2BandFraction : 0; // H6 = (B2-E12)/H4
             const step2Amount = Math.min(remainingAfterStep1, step2Threshold); // H7 = MIN(E14, H6)
             const step2ToHost = step2Amount * step2HostFraction; // H11 = H7 * H3
             const step2ToBand = step2Amount * step2BandFraction; // H12 = H7 * H4
@@ -949,12 +951,12 @@
             // Update total due band with conditional coloring
             const totalBandElement = document.getElementById('totalBand');
             totalBandElement.textContent = formatCurrency(totalToBand);
-            totalBandElement.className = 'result-value ' + (totalToBand >= bandBreakEven ? 'profit' : 'loss');
+            totalBandElement.className = 'result-value ' + (totalToBand > bandBreakEven - HALF_CENT ? 'profit' : 'loss');
             
             // Update host profit/loss with conditional coloring
             const hostProfitLossElement = document.getElementById('hostProfitLoss');
             hostProfitLossElement.textContent = formatCurrency(hostProfitLoss);
-            hostProfitLossElement.className = 'result-value ' + (hostProfitLoss >= 0 ? 'profit' : 'loss');
+            hostProfitLossElement.className = 'result-value ' + (hostProfitLoss > -HALF_CENT ? 'profit' : 'loss');
             
             // Update co-sponsorship amount
             document.getElementById('coSponsorshipAmount').textContent = formatCurrency(coSponsorshipAmount);
@@ -966,7 +968,7 @@
             // Update traditional host profit/loss with conditional coloring
             const traditionalHostProfitLossElement = document.getElementById('traditionalHostProfitLoss');
             traditionalHostProfitLossElement.textContent = formatCurrency(traditionalHostProfitLoss);
-            traditionalHostProfitLossElement.className = 'result-value ' + (traditionalHostProfitLoss >= 0 ? 'profit' : 'loss');
+            traditionalHostProfitLossElement.className = 'result-value ' + (traditionalHostProfitLoss > -HALF_CENT ? 'profit' : 'loss');
         }
 
         function formatCurrency(amount) {
@@ -974,7 +976,7 @@
                 style: 'currency',
                 currency: 'USD',
                 minimumFractionDigits: 2
-            }).format(amount);
+            }).format(Math.round(amount * 100) / 100 + 0); // + 0 turns -0 into 0
         }
 
         // Find break-even points using B2 and B3 values from spreadsheet
@@ -1039,7 +1041,7 @@
             
             // Step 2 calculations
             const bandStillOwed = bandBreakEven - step1ToBand; // can be met in step 1 already
-            const step2Threshold = bandStillOwed > 0 ? bandStillOwed / step2BandFraction : 0;
+            const step2Threshold = bandStillOwed > HALF_CENT ? bandStillOwed / step2BandFraction : 0;
             const step2Amount = Math.min(remainingAfterStep1, step2Threshold);
             const step2ToHost = step2Amount * step2HostFraction;
             const step2ToBand = step2Amount * step2BandFraction;
