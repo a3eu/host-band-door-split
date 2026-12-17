@@ -669,14 +669,15 @@
             document.getElementById('attendeesValue').textContent = inputs.attendees.value;
         }
         
-        // Attendance levels to plot: 0 to capacity, about 200 points at most
+        // Attendance levels to plot: about 200 from 0 to capacity, plus the selected attendance
+        // so that hovering over the attendees line shows its exact figures
         function getAttendeeRange() {
             const capacity = getCapacity();
             const step = Math.ceil(capacity / 200);
             const range = [];
             for (let attendees = 0; attendees < capacity; attendees += step) range.push(attendees);
-            range.push(capacity);
-            return range;
+            range.push(capacity, Number(inputs.attendees.value));
+            return [...new Set(range)].sort((a, b) => a - b);
         }
         
         // Show each step's split. Reads the sliders, which hold the values used in the calculation.
