@@ -681,6 +681,15 @@
             return range;
         }
         
+        // Show each step's split. Reads the sliders, which hold the values used in the calculation.
+        function updateStepLabels() {
+            for (const step of ['step1', 'step2', 'step3']) {
+                const host = Number(inputs[step + 'Host'].value);
+                document.getElementById(step + 'HostValue').textContent = host;
+                document.getElementById(step + 'BandValue').textContent = 100 - host;
+            }
+        }
+        
         // Parse URL parameters and override input values
         function parseUrlParameters() {
             const urlParams = new URLSearchParams(window.location.search);
@@ -694,17 +703,7 @@
                         inputs[inputKey].value = numValue;
                         hasParams = true;
                         
-                        // Update slider displays if needed
-                        if (inputKey === 'step1Host') {
-                            document.getElementById('step1HostValue').textContent = numValue;
-                            document.getElementById('step1BandValue').textContent = 100 - numValue;
-                        } else if (inputKey === 'step2Host') {
-                            document.getElementById('step2HostValue').textContent = numValue;
-                            document.getElementById('step2BandValue').textContent = 100 - numValue;
-                        } else if (inputKey === 'step3Host') {
-                            document.getElementById('step3HostValue').textContent = numValue;
-                            document.getElementById('step3BandValue').textContent = 100 - numValue;
-                        } else if (inputKey === 'attendees') {
+                        if (inputKey === 'attendees') {
                             chosenAttendees = Math.max(0, Math.round(numValue));
                         }
                     }
@@ -716,6 +715,7 @@
                 inputs.venueCapacity.value = chosenAttendees;
             }
             
+            updateStepLabels();
             return hasParams;
         }
         
@@ -867,20 +867,9 @@
         });
 
         // Add event listeners for slider value display updates
-        inputs.step1Host.addEventListener('input', function() {
-            document.getElementById('step1HostValue').textContent = this.value;
-            document.getElementById('step1BandValue').textContent = 100 - this.value;
-        });
-        
-        inputs.step2Host.addEventListener('input', function() {
-            document.getElementById('step2HostValue').textContent = this.value;
-            document.getElementById('step2BandValue').textContent = 100 - this.value;
-        });
-        
-        inputs.step3Host.addEventListener('input', function() {
-            document.getElementById('step3HostValue').textContent = this.value;
-            document.getElementById('step3BandValue').textContent = 100 - this.value;
-        });
+        for (const key of ['step1Host', 'step2Host', 'step3Host']) {
+            inputs[key].addEventListener('input', updateStepLabels);
+        }
         
         inputs.attendees.addEventListener('input', function() {
             chosenAttendees = Number(this.value);
