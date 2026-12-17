@@ -1265,6 +1265,21 @@
         applyCapacity();
         calculate();
         createRevenueChart();
+
+        inputs.attendees.addEventListener('change', () => {
+            history.replaceState({ attendees: chosenAttendees }, '');
+        });
+
+        // Coming back to the page, the browser may refill the boxes after this script has run
+        window.addEventListener('pageshow', () => {
+            if (inputs.attendees.value !== document.getElementById('attendeesValue').textContent) {
+                // The refilled slider was still limited to the default capacity, so prefer the saved value
+                chosenAttendees = history.state?.attendees ?? Number(inputs.attendees.value);
+            }
+            applyCapacity();
+            updateStepLabels();
+            calculateAndUpdateChart();
+        });
     </script>
 </body>
 </html>
