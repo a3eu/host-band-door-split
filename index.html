@@ -443,7 +443,7 @@
 
                 <p>This calculator helps you compare two different payment models:</p>
                 <ul>
-                    <li><strong>3-Step Revenue Split:</strong> A novel revenue-sharing model with multiple tiers</li>
+                    <li><strong>3-Step Revenue Split:</strong> A novel revenue-sharing model</li>
                     <li><strong>Traditional Fixed Fee:</strong> A simple guaranteed payment to the band</li>
                 </ul>
                 <p>Use the controls above to adjust parameters and see how different scenarios affect payouts for both host and band.</p>
@@ -462,17 +462,17 @@
 
                 <p>The calculation is split into 3 steps:</p>
 
-                <p><strong>In Step 1</strong>, the host takes the majority of the revenue (as specified by the Step 1 split percentage) until its share of the revenue reaches Host's Cost.</p>
+                <p><strong>In Step 1</strong>, the host takes the majority of the revenue (as specified by the Step 1 split percentage) until its share of the revenue reaches the <strong>Host Breaks Even At</strong> amount.</p>
 
-                <p><strong>In Step 2</strong>, the band takes the majority of the revenue (as specified by the Step 2 split percentage) until the band's cost is met. During Step 2, the host has broken even already but the band has not. If there is no revenue remaining in Step 2, both host and the band lost money.</p>
+                <p><strong>In Step 2</strong>, the band takes the majority of the revenue (as specified by the Step 2 split percentage) until the band's share reaches the <strong>Band Breaks Even At</strong> amount. During Step 2, the host has broken even already but the band has not. If there is no revenue remaining in Step 2, both host and the band lost money.</p>
 
                 <p><strong>In Step 3</strong>, if any revenue remains, the host and the band split that revenue according to Step 3 split percentage. Having Step 3 revenue means that both the host and the band broke even.</p>
 
                 <p>To calculate the split, enter the event parameters:</p>
 
                 <ol>
-                    <li><strong>Band Cost</strong> as quoted by the band agent. The band cost is often the "union" minimum pay per musician times the number of musicians. The band should expect to lose money at average attendance and make money if the attendance is twice the average.</li>
-                    <li><strong>Host Cost</strong> is a reasonable estimate of host's expenses for the event. Inflating the number will increase the band's risk beyond the point of where the band is able to assume it.</li>
+                    <li><strong>Band Breaks Even At</strong> is the amount the band needs to cover its costs, as quoted by the band agent. It is often the "union" minimum pay per musician times the number of musicians. The band should expect to lose money at average attendance and make money if the attendance is twice the average.</li>
+                    <li><strong>Host Breaks Even At</strong> is the amount the host needs to cover its costs: a reasonable estimate of the host's expenses for the event. Inflating the number will increase the band's risk beyond the point of where the band is able to assume it.</li>
                     <li><strong>General Admission price</strong> is the cost of one ticket.</li>
                     <li><strong>Additional revenue</strong> is the actual/estimated amount of extra revenue such as donations or VIP ticket sales.</li>
                     <li><strong>Venue Capacity</strong> is the most people the venue can hold. The chart and the attendees slider go up to this number.</li>
@@ -489,8 +489,8 @@
                 
                 <p>You can share specific scenarios by using URL parameters. The following parameters are supported:</p>
                 <ul>
-                    <li><strong>bandCost</strong> - Band Cost ($)</li>
-                    <li><strong>hostCost</strong> - Host Cost ($)</li>
+                    <li><strong>bandCost</strong> - Band Breaks Even At ($)</li>
+                    <li><strong>hostCost</strong> - Host Breaks Even At ($)</li>
                     <li><strong>gaPrice</strong> - General Admission Price ($)</li>
                     <li><strong>additionalRev</strong> - Additional Revenue ($)</li>
                     <li><strong>capacity</strong> - Venue Capacity</li>
@@ -508,11 +508,11 @@
         <div class="input-section">
             <div class="param-container">
                 <div class="param-row">
-                    <label for="bandBreakEven">Band Cost ($)</label>
+                    <label for="bandBreakEven">Band Breaks Even At ($)</label>
                     <input type="number" id="bandBreakEven" value="1200" step="10" min="0">
                 </div>
                 <div class="param-row">
-                    <label for="hostBreakEven">Host Cost ($)</label>
+                    <label for="hostBreakEven">Host Breaks Even At ($)</label>
                     <input type="number" id="hostBreakEven" value="500" step="10" min="0">
                 </div>
                 <div class="param-row">
