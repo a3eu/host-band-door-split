@@ -287,31 +287,19 @@
         }
 
         /* Help */
-        .help-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(10, 16, 26, 0.7);
-            z-index: 999;
-            display: none;
-        }
-
         .help-bubble {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            margin: auto;
             width: 90vw;
             max-width: 680px;
+            color: var(--ink);
             background: var(--card);
+            border: none;
             border-radius: 12px;
             overflow: hidden;
-            z-index: 1000;
-            display: none;
         }
 
-        .help-bubble.show,
-        .help-overlay.show {
-            display: block;
+        .help-bubble::backdrop {
+            background: rgba(10, 16, 26, 0.7);
         }
 
         .help-content {
@@ -416,10 +404,10 @@
             }
 
             .help-bubble {
-                inset: 0;
-                transform: none;
                 width: 100%;
+                height: 100%;
                 max-width: none;
+                max-height: none;
                 border-radius: 0;
             }
 
@@ -443,7 +431,7 @@
             </div>
         </div>
         
-        <div class="help-bubble" id="helpBubble">
+        <dialog class="help-bubble" id="helpBubble" aria-labelledby="helpTitle">
             <div class="help-content">
                 <button type="button" class="help-close" id="helpClose" aria-label="Close help">×</button>
 
@@ -452,7 +440,7 @@
 
 
 
-                <h3>Revenue Split Calculator Help</h3>
+                <h3 id="helpTitle">Revenue Split Calculator Help</h3>
 
                 <p>This calculator helps you compare two different payment models:</p>
                 <ul>
@@ -516,7 +504,7 @@
                 <p>Use the "Copy Current" button to generate a URL with the current input values that you can share with others.</p>
                 <p>Example: <code>?bandCost=1500&hostCost=600&gaPrice=30&capacity=150&attendees=80&step1Host=75&step2Host=25&step3Host=55</code></p>
             </div>
-        </div>
+        </dialog>
 
         <div class="input-section">
             <div class="param-container">
@@ -621,7 +609,6 @@
         </div>
     </div>
     
-    <div class="help-overlay" id="helpOverlay"></div>
 
     <script>
         // Get all input elements
@@ -826,34 +813,17 @@
         // Help system elements
         const helpIcon = document.getElementById('helpIcon');
         const helpBubble = document.getElementById('helpBubble');
-        const helpOverlay = document.getElementById('helpOverlay');
         const helpClose = document.getElementById('helpClose');
         
         // Copy current button
         const copyCurr = document.getElementById('copyCurrent');
         
-        // Help system event listeners
-        helpIcon.addEventListener('click', function() {
-            helpBubble.classList.add('show');
-            helpOverlay.classList.add('show');
-        });
-        
-        helpClose.addEventListener('click', function() {
-            helpBubble.classList.remove('show');
-            helpOverlay.classList.remove('show');
-        });
-        
-        helpOverlay.addEventListener('click', function() {
-            helpBubble.classList.remove('show');
-            helpOverlay.classList.remove('show');
-        });
-        
-        // Close help bubble with Escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && helpBubble.classList.contains('show')) {
-                helpBubble.classList.remove('show');
-                helpOverlay.classList.remove('show');
-            }
+        // As a modal dialog, the browser keeps focus inside, closes it on Escape,
+        // and returns focus to the help button
+        helpIcon.addEventListener('click', () => helpBubble.showModal());
+        helpClose.addEventListener('click', () => helpBubble.close());
+        helpBubble.addEventListener('click', e => {
+            if (e.target === helpBubble) helpBubble.close(); // clicked outside the content
         });
         
         // Copy current button event listener
