@@ -1141,6 +1141,13 @@
 
         // Create the revenue sweep chart
         function createRevenueChart() {
+            if (typeof Chart === 'undefined') {
+                const container = document.querySelector('.chart-container');
+                container.style.height = 'auto';
+                container.textContent = "The chart couldn't load. Check your connection and reload the page. The calculations below still work.";
+                return;
+            }
+            
             const ctx = document.getElementById('revenueChart').getContext('2d');
             
             // Generate data points from 0 to the venue capacity
