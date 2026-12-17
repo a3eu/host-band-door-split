@@ -741,8 +741,13 @@
             
             // Add all current input values as parameters
             for (const [urlParam, inputKey] of Object.entries(urlParamMap)) {
+                // Share the values used in the calculation, so a blank box can't turn into a default
                 const input = inputs[inputKey];
-                if (input && input.value) {
+                if (inputKey === 'venueCapacity') {
+                    params.set(urlParam, getCapacity());
+                } else if (MONEY_INPUTS.includes(inputKey)) {
+                    params.set(urlParam, readMoney(input));
+                } else {
                     params.set(urlParam, input.value);
                 }
             }
