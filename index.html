@@ -779,14 +779,17 @@
         }
         
         // Show copy feedback
+        const copyButtonContent = document.getElementById('copyCurrent').innerHTML;
+        let copyFeedbackTimer;
+        
         function showCopyFeedback(message, color) {
             const btn = document.getElementById('copyCurrent');
-            const originalText = btn.innerHTML;
             btn.innerHTML = message;
             btn.style.backgroundColor = color;
             
-            setTimeout(() => {
-                btn.innerHTML = originalText;
+            clearTimeout(copyFeedbackTimer);
+            copyFeedbackTimer = setTimeout(() => {
+                btn.innerHTML = copyButtonContent;
                 btn.style.backgroundColor = '';
             }, 2000);
         }
