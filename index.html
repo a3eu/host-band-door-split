@@ -702,8 +702,9 @@
             for (const [urlParam, inputKey] of Object.entries(urlParamMap)) {
                 const value = urlParams.get(urlParam);
                 if (value !== null && inputs[inputKey]) {
-                    const numValue = parseFloat(value);
-                    if (!isNaN(numValue)) {
+                    const cleaned = value.replace(/[$,%\s]/g, ''); // allow "$1,200" and "80%"
+                    const numValue = Number(cleaned);
+                    if (cleaned !== '' && Number.isFinite(numValue)) {
                         inputs[inputKey].value = numValue;
                         hasParams = true;
                         
