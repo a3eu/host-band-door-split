@@ -652,6 +652,18 @@
             'bandGuarantee': 'bandGuarantee'
         };
         
+        const MONEY_INPUTS = ['bandBreakEven', 'hostBreakEven', 'generalAdmission', 'additionalRevenue', 'bandGuarantee'];
+        
+        // Dollar amount in a box. Blank and negative amounts count as 0.
+        function readMoney(input) {
+            return Math.max(0, parseFloat(input.value) || 0);
+        }
+        
+        // Make the money boxes show the amounts actually used
+        function tidyMoneyInput(input) {
+            if (input.value === '' || Number(input.value) !== readMoney(input)) input.value = readMoney(input);
+        }
+        
         // Attendance the user picked. Kept separately so that a temporarily low capacity
         // (such as while typing "300") doesn't lose it.
         let chosenAttendees = Number(inputs.attendees.value);
@@ -715,6 +727,7 @@
                 inputs.venueCapacity.value = chosenAttendees;
             }
             
+            MONEY_INPUTS.forEach(key => tidyMoneyInput(inputs[key]));
             updateStepLabels();
             return hasParams;
         }
@@ -846,6 +859,10 @@
             input.addEventListener('input', calculateAndUpdateChart);
         });
         
+        MONEY_INPUTS.forEach(key => {
+            inputs[key].addEventListener('blur', () => tidyMoneyInput(inputs[key]));
+        });
+        
         // Scroll over a selected number box to change it by one step.
         // Only the focused box responds, so scrolling the page can't change values by accident.
         const WHEEL_PIXELS_PER_STEP = 30;
@@ -887,11 +904,11 @@
             updateSliderFills();
 
             // Get input values
-            const bandBreakEven = parseFloat(inputs.bandBreakEven.value) || 0;
-            const hostBreakEven = parseFloat(inputs.hostBreakEven.value) || 0;
-            const generalAdmission = parseFloat(inputs.generalAdmission.value) || 0;
+            const bandBreakEven = readMoney(inputs.bandBreakEven);
+            const hostBreakEven = readMoney(inputs.hostBreakEven);
+            const generalAdmission = readMoney(inputs.generalAdmission);
             const attendees = parseInt(inputs.attendees.value) || 0;
-            const additionalRevenue = parseFloat(inputs.additionalRevenue.value) || 0;
+            const additionalRevenue = readMoney(inputs.additionalRevenue);
             const step1HostFraction = (parseFloat(inputs.step1Host.value) || 0) / 100;
             const step2HostFraction = (parseFloat(inputs.step2Host.value) || 0) / 100;
             const step3HostFraction = (parseFloat(inputs.step3Host.value) || 0) / 100;
@@ -954,7 +971,7 @@
             document.getElementById('coSponsorshipAmount').textContent = formatCurrency(coSponsorshipAmount);
             
             // Traditional Fixed Fee Calculation
-            const bandGuarantee = parseFloat(inputs.bandGuarantee.value) || 0;
+            const bandGuarantee = readMoney(inputs.bandGuarantee);
             const traditionalHostProfitLoss = totalRevenue - bandGuarantee - hostBreakEven;
             
             // Update traditional host profit/loss with conditional coloring
@@ -973,8 +990,8 @@
 
         // Find break-even points using B2 and B3 values from spreadsheet
         function findBreakEvenPoints(hostRevenueData, bandRevenueData) {
-            const bandBreakEven = parseFloat(inputs.bandBreakEven.value) || 0; // B2
-            const hostBreakEven = parseFloat(inputs.hostBreakEven.value) || 0; // B3 from spreadsheet, now user-editable
+            const bandBreakEven = readMoney(inputs.bandBreakEven); // B2
+            const hostBreakEven = readMoney(inputs.hostBreakEven); // B3 from spreadsheet, now user-editable
             
             let hostBreakEvenIndex = null;
             let bandBreakEvenIndex = null;
@@ -1006,10 +1023,10 @@
         // Calculate revenue for a specific number of attendees
         function calculateRevenueForAttendees(attendees) {
             // Get current input values
-            const bandBreakEven = parseFloat(inputs.bandBreakEven.value) || 0;
-            const hostBreakEven = parseFloat(inputs.hostBreakEven.value) || 0;
-            const generalAdmission = parseFloat(inputs.generalAdmission.value) || 0;
-            const additionalRevenue = parseFloat(inputs.additionalRevenue.value) || 0;
+            const bandBreakEven = readMoney(inputs.bandBreakEven);
+            const hostBreakEven = readMoney(inputs.hostBreakEven);
+            const generalAdmission = readMoney(inputs.generalAdmission);
+            const additionalRevenue = readMoney(inputs.additionalRevenue);
             const step1HostFraction = (parseFloat(inputs.step1Host.value) || 0) / 100;
             const step2HostFraction = (parseFloat(inputs.step2Host.value) || 0) / 100;
             const step3HostFraction = (parseFloat(inputs.step3Host.value) || 0) / 100;
@@ -1077,8 +1094,8 @@
                 revenueChart.data.datasets[1].data = bandRevenueData;
                 
                 // Update break-even lines
-                const hostBreakEven = parseFloat(inputs.hostBreakEven.value) || 0;
-                const bandBreakEven = parseFloat(inputs.bandBreakEven.value) || 0;
+                const hostBreakEven = readMoney(inputs.hostBreakEven);
+                const bandBreakEven = readMoney(inputs.bandBreakEven);
                 revenueChart.data.datasets[2].data = Array(hostRevenueData.length).fill(hostBreakEven);
                 revenueChart.data.datasets[3].data = Array(bandRevenueData.length).fill(bandBreakEven);
                 
@@ -1128,8 +1145,8 @@
         function tooltipAmount(item) {
             const revenueAt = datasetIndex => item.chart.data.datasets[datasetIndex].data[item.dataIndex];
             switch (item.datasetIndex) {
-                case 2: return revenueAt(0) - (parseFloat(inputs.hostBreakEven.value) || 0);
-                case 3: return revenueAt(1) - (parseFloat(inputs.bandBreakEven.value) || 0);
+                case 2: return revenueAt(0) - readMoney(inputs.hostBreakEven);
+                case 3: return revenueAt(1) - readMoney(inputs.bandBreakEven);
                 default: return revenueAt(item.datasetIndex);
             }
         }
@@ -1190,7 +1207,7 @@
                         tension: 0.1
                     }, {
                         label: 'Host Break-Even',
-                        data: Array(attendeeRange.length).fill(parseFloat(inputs.hostBreakEven.value) || 0),
+                        data: Array(attendeeRange.length).fill(readMoney(inputs.hostBreakEven)),
                         borderColor: '#23707e',
                         backgroundColor: 'transparent',
                         borderWidth: 2,
@@ -1199,7 +1216,7 @@
                         fill: false
                     }, {
                         label: 'Band Break-Even',
-                        data: Array(attendeeRange.length).fill(parseFloat(inputs.bandBreakEven.value) || 0),
+                        data: Array(attendeeRange.length).fill(readMoney(inputs.bandBreakEven)),
                         borderColor: '#b65540',
                         backgroundColor: 'transparent',
                         borderWidth: 2,
