@@ -661,6 +661,11 @@
             return lastValidCapacity;
         }
         
+        // Make the capacity box show the capacity actually used
+        function tidyCapacityInput() {
+            if (Number(inputs.venueCapacity.value) !== getCapacity()) inputs.venueCapacity.value = getCapacity();
+        }
+        
         // Limit the attendees slider to the venue capacity
         function applyCapacity() {
             const capacity = getCapacity();
@@ -714,6 +719,7 @@
                 inputs.venueCapacity.value = chosenAttendees;
             }
             
+            tidyCapacityInput();
             MONEY_INPUTS.forEach(key => tidyMoneyInput(inputs[key]));
             updateStepLabels();
             return hasParams;
@@ -840,6 +846,8 @@
         MONEY_INPUTS.forEach(key => {
             inputs[key].addEventListener('blur', () => tidyMoneyInput(inputs[key]));
         });
+        
+        inputs.venueCapacity.addEventListener('blur', tidyCapacityInput);
         
         // Scroll over a selected number box to change it by one step.
         // Only the focused box responds, so scrolling the page can't change values by accident.
