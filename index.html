@@ -638,11 +638,13 @@
             'bandGuarantee': 'bandGuarantee'
         };
         
+        const MAX_MONEY = 1000000;
+        const MAX_CAPACITY = 100000;
         const MONEY_INPUTS = ['bandBreakEven', 'hostBreakEven', 'generalAdmission', 'additionalRevenue', 'bandGuarantee'];
         
-        // Dollar amount in a box. Blank and negative amounts count as 0.
+        // Dollar amount in a box. Blank and negative amounts count as 0, and huge ones as MAX_MONEY.
         function readMoney(input) {
-            return Math.max(0, parseFloat(input.value) || 0);
+            return Math.min(MAX_MONEY, Math.max(0, parseFloat(input.value) || 0));
         }
         
         // Make the money boxes show the amounts actually used
@@ -657,7 +659,7 @@
         
         function getCapacity() {
             const capacity = Math.floor(Number(inputs.venueCapacity.value));
-            if (capacity >= 1) lastValidCapacity = capacity;
+            if (capacity >= 1) lastValidCapacity = Math.min(capacity, MAX_CAPACITY);
             return lastValidCapacity;
         }
         
@@ -709,7 +711,7 @@
                         hasParams = true;
                         
                         if (inputKey === 'attendees') {
-                            chosenAttendees = Math.max(0, Math.round(numValue));
+                            chosenAttendees = Math.min(MAX_CAPACITY, Math.max(0, Math.round(numValue)));
                         }
                     }
                 }
