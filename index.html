@@ -583,7 +583,7 @@
                     <span class="result-value" id="totalBand">$0.00</span>
                 </div>
                 <div class="result-row">
-                    <span class="result-label">Host Profit/Loss</span>
+                    <span class="result-label" id="hostProfitLossLabel">Host Profit</span>
                     <span class="result-value" id="hostProfitLoss">$0.00</span>
                 </div>
                 <div class="result-row">
@@ -601,7 +601,7 @@
                     <input type="number" id="bandGuarantee" value="800" step="10" min="0">
                 </div>
                 <div class="result-row">
-                    <span class="result-label">Host Profit/Loss</span>
+                    <span class="result-label" id="traditionalHostProfitLossLabel">Host Profit</span>
                     <span class="result-value" id="traditionalHostProfitLoss">$0.00</span>
                 </div>
             </div>
@@ -954,10 +954,7 @@
             totalBandElement.textContent = formatCurrency(totalToBand);
             totalBandElement.className = 'result-value ' + (totalToBand > bandBreakEven - HALF_CENT ? 'profit' : 'loss');
             
-            // Update host profit/loss with conditional coloring
-            const hostProfitLossElement = document.getElementById('hostProfitLoss');
-            hostProfitLossElement.textContent = formatCurrency(hostProfitLoss);
-            hostProfitLossElement.className = 'result-value ' + (hostProfitLoss > -HALF_CENT ? 'profit' : 'loss');
+            showHostProfitOrLoss('hostProfitLoss', hostProfitLoss);
             
             // Update co-sponsorship amount
             document.getElementById('coSponsorshipAmount').textContent = formatCurrency(coSponsorshipAmount);
@@ -966,10 +963,16 @@
             const bandGuarantee = readMoney(inputs.bandGuarantee);
             const traditionalHostProfitLoss = totalRevenue - bandGuarantee - hostBreakEven;
             
-            // Update traditional host profit/loss with conditional coloring
-            const traditionalHostProfitLossElement = document.getElementById('traditionalHostProfitLoss');
-            traditionalHostProfitLossElement.textContent = formatCurrency(traditionalHostProfitLoss);
-            traditionalHostProfitLossElement.className = 'result-value ' + (traditionalHostProfitLoss > -HALF_CENT ? 'profit' : 'loss');
+            showHostProfitOrLoss('traditionalHostProfitLoss', traditionalHostProfitLoss);
+        }
+
+        // Label the row "Host Profit" in green or "Host Loss" in red, with the amount shown without a minus
+        function showHostProfitOrLoss(id, amount) {
+            const isLoss = amount <= -HALF_CENT;
+            document.getElementById(id + 'Label').textContent = isLoss ? 'Host Loss' : 'Host Profit';
+            const valueElement = document.getElementById(id);
+            valueElement.textContent = formatCurrency(Math.abs(amount));
+            valueElement.className = 'result-value ' + (isLoss ? 'loss' : 'profit');
         }
 
         function formatCurrency(amount) {
