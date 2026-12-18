@@ -230,8 +230,15 @@
         }
 
         /* Results */
+        .final-results,
+        .traditional-fee {
+            padding: 24px;
+            background: var(--panel);
+            border-radius: 10px;
+        }
+
         .final-results {
-            padding: 28px 0;
+            margin: 28px 0 20px;
         }
 
         .final-results .param-row {
@@ -246,12 +253,6 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .traditional-fee {
-            padding: 24px;
-            background: var(--panel);
-            border-radius: 10px;
-        }
-
         .result-row {
             display: flex;
             justify-content: space-between;
@@ -259,6 +260,10 @@
             gap: 16px;
             padding: 12px 0;
             border-top: 1px solid var(--line);
+        }
+
+        .final-results .result-row:last-child {
+            padding-bottom: 0;
         }
 
         .traditional-fee .result-row {
@@ -379,9 +384,12 @@
             }
 
             .input-section,
-            .chart-section,
-            .final-results {
+            .chart-section {
                 padding: 22px 0;
+            }
+
+            .final-results {
+                margin: 22px 0 16px;
             }
 
             .param-container {
@@ -398,6 +406,7 @@
                 height: 340px;
             }
 
+            .final-results,
             .traditional-fee {
                 padding: 20px 16px;
             }
