@@ -1272,17 +1272,21 @@
             setText('bandAverageSplit', formatSignedDollars(r.bandAverageSplit));
             setText('bandAverageList', formatSignedDollars(r.bandAverageList));
 
+            const dollars = amount => formatSignedDollars(Math.abs(amount)).replace('+', '');
             const bandAverage = Math.round(r.bandAverageSplit);
-            const bandTakesRisk = r.hostBelowList - r.hostBelowSplit >= 0.01 && r.bandBelowSplit >= 0.01;
-            setText('riskSummary',
-                'Crowds vary from night to night. With the revenue split, Host ends below its minimum on ' +
-                formatShareOfNights(r.hostBelowSplit) + ', compared with ' + formatShareOfNights(r.hostBelowList) +
-                ' with the ' + formatSignedDollars(p.listPrice).replace('+', '') + ' list price. ' +
-                (bandTakesRisk ? 'In exchange, Band takes on some of that risk: it' : 'Band') +
-                ' ends below its minimum on ' + formatShareOfNights(r.bandBelowSplit) +
-                (bandAverage === 0 ? ', and on average lands right at it.' :
-                    (bandTakesRisk && bandAverage > 0 ? ', but' : ', and') + ' on average comes out ' +
-                    formatSignedDollars(Math.abs(bandAverage)).replace('+', '') + (bandAverage > 0 ? ' above it.' : ' below it.')));
+            const riskShifts = r.hostBelowList - r.hostBelowSplit >= 0.01 && r.bandBelowSplit >= 0.01;
+            const listSentence = 'With the ' + dollars(p.listPrice) + ' list price, Host ends below its minimum on ' +
+                formatShareOfNights(r.hostBelowList) +
+                (r.bandBelowList ? ', and Band is always paid less than its minimum.' : ', while Band is always paid at least its minimum.');
+            const splitSentence = 'With the revenue split, ' + (riskShifts ? 'the risk shifts toward Band: ' : '') +
+                'Host ends below its minimum on ' + formatShareOfNights(r.hostBelowSplit) +
+                ', and Band on ' + formatShareOfNights(r.bandBelowSplit) + '.';
+            const averageSentence = bandAverage === 0
+                ? 'On average, Band lands right at its minimum.'
+                : 'On average, Band ' + (riskShifts && bandAverage > 0 ? 'still ' : '') + 'comes out ' +
+                  dollars(bandAverage) + (bandAverage > 0 ? ' above' : ' below') + ' its minimum.';
+            setText('riskSummary', 'Crowds vary from night to night, so each deal carries some risk. ' +
+                listSentence + ' ' + splitSentence + ' ' + averageSentence);
 
             const low = Math.round(p.attendees * (1 - ATTENDANCE_UNCERTAINTY));
             const high = Math.round(p.attendees * (1 + ATTENDANCE_UNCERTAINTY));
