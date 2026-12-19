@@ -18,8 +18,6 @@
             --band: #b65540;
             --profit: #3f7a4c;
             --loss: #a83a5c;
-            --band-field: #cfe2f3;    /* fields set by the band, blue as in the spreadsheet */
-            --host-field: #d9ead3;    /* fields the host fills in, green as in the spreadsheet */
             --muted: #5b6f78;
             --thumb: 28px;
         }
@@ -68,11 +66,6 @@
             font-weight: 500;
             line-height: 1.15;
             letter-spacing: -0.02em;
-        }
-
-        .intro {
-            width: 100%;
-            color: var(--muted);
         }
 
         h2 {
@@ -141,21 +134,11 @@
             align-items: center;
         }
 
-        .param-row.name {
-            grid-template-columns: 1fr 220px;
-        }
-
-        .param-row.event {
-            grid-column: 1 / -1;
-            grid-template-columns: auto 1fr;
-        }
-
         label {
             font-weight: 400;
         }
 
-        input[type="number"],
-        input[type="text"] {
+        input[type="number"] {
             width: 100%;
             min-height: 46px;
             padding: 8px 12px;
@@ -165,23 +148,11 @@
             background: var(--card);
             border: 1px solid var(--control);
             border-radius: 8px;
-        }
-
-        input[type="number"] {
             font-variant-numeric: tabular-nums;
             text-align: right;
         }
 
-        .band-set input {
-            background: var(--band-field);
-        }
-
-        .host-set input {
-            background: var(--host-field);
-        }
-
-        input[type="number"]:focus,
-        input[type="text"]:focus {
+        input[type="number"]:focus {
             border-color: var(--host);
             outline: 3px solid var(--host);
             outline-offset: 0;
@@ -463,12 +434,6 @@
                 gap: 12px;
             }
 
-            .param-row.name,
-            .param-row.event {
-                grid-template-columns: 1fr;
-                gap: 4px;
-            }
-
             .percentage-labels {
                 font-size: 15px;
                 line-height: 1.3;
@@ -508,7 +473,6 @@
                 </button>
                 <button type="button" class="help-icon" id="helpIcon" title="Help" aria-label="Help">?</button>
             </div>
-            <p class="intro">Blue fields are set by the band. Fill in the green fields. Everything else updates from them.</p>
         </div>
 
         <dialog class="help-bubble" id="helpBubble" aria-labelledby="helpTitle">
@@ -521,7 +485,7 @@
                     <li><strong>Revenue split:</strong> the door is shared in three steps, so the host and the band share the risk.</li>
                     <li><strong>List price:</strong> the host pays the band a fixed fee, the traditional way.</li>
                 </ul>
-                <p>Blue fields are set by the band. Fill in the green fields. Everything else updates from them. Results show TBD until every number is filled in.</p>
+                <p>Results show TBD until every number is filled in.</p>
 
                 <h3>Minimums</h3>
 
@@ -546,8 +510,6 @@
                 <h3>Fields</h3>
 
                 <ol>
-                    <li><strong>Event</strong>: a free-text description of the event.</li>
-                    <li><strong>Host</strong> and <strong>Band</strong>: names used in every label.</li>
                     <li><strong>List price for the band</strong>: the band's usual fixed fee, for comparison.</li>
                     <li><strong>Minimum for the band</strong> and <strong>Minimum for the host</strong>: the least each side needs from the event.</li>
                     <li><strong>Ticket price</strong>: the price of one ticket with live music.</li>
@@ -574,9 +536,6 @@
 
                 <p>You can share specific scenarios by using URL parameters. The following parameters are supported:</p>
                 <ul>
-                    <li><strong>event</strong> - Event</li>
-                    <li><strong>host</strong> - Host</li>
-                    <li><strong>band</strong> - Band</li>
                     <li><strong>listPrice</strong> - List price for the band ($)</li>
                     <li><strong>bandMinimum</strong> - Minimum for the band ($)</li>
                     <li><strong>hostMinimum</strong> - Minimum for the host ($)</li>
@@ -589,36 +548,22 @@
                     <li><strong>step1Host</strong>, <strong>step2Host</strong>, <strong>step3Host</strong> - The host's share in each step (0-100)</li>
                 </ul>
                 <p>Use the "Copy Current" button to generate a URL with the current values that you can share with others.</p>
-                <p>Example: <code>?host=The%20Venue&band=The%20Band&listPrice=1000&bandMinimum=800&hostMinimum=500&ticketPrice=30&ticketPriceNoMusic=20&attendees=60&typicalAttendance=40&additionalRevenue=0&capacity=150&step1Host=100&step2Host=0&step3Host=50</code></p>
+                <p>Example: <code>?listPrice=1000&bandMinimum=800&hostMinimum=500&ticketPrice=30&ticketPriceNoMusic=20&attendees=60&typicalAttendance=40&additionalRevenue=0&capacity=150&step1Host=100&step2Host=0&step3Host=50</code></p>
             </div>
         </dialog>
 
         <div class="input-section">
-            <div class="param-container band-set">
-                <div class="param-row event">
-                    <label for="event">Event</label>
-                    <input type="text" id="event" autocomplete="off">
-                </div>
-                <div class="param-row name">
-                    <label for="hostName">Host</label>
-                    <input type="text" id="hostName" placeholder="Host" autocomplete="off">
-                </div>
-                <div class="param-row name">
-                    <label for="bandName">Band</label>
-                    <input type="text" id="bandName" placeholder="Band" autocomplete="off">
-                </div>
+            <div class="param-container">
                 <div class="param-row">
-                    <label for="listPrice">List price for <span data-name="band">Band</span></label>
+                    <label for="listPrice">List price for Band</label>
                     <input type="number" id="listPrice" value="1000" step="10" min="0">
                 </div>
                 <div class="param-row">
-                    <label for="bandMinimum">Minimum for <span data-name="band">Band</span></label>
+                    <label for="bandMinimum">Minimum for Band</label>
                     <input type="number" id="bandMinimum" value="800" step="10" min="0">
                 </div>
-            </div>
-            <div class="param-container host-set" style="margin-top: 16px">
                 <div class="param-row">
-                    <label for="hostMinimum">Minimum for <span data-name="host">Host</span></label>
+                    <label for="hostMinimum">Minimum for Host</label>
                     <input type="number" id="hostMinimum" value="500" step="10" min="0">
                 </div>
                 <div class="param-row">
@@ -652,26 +597,26 @@
             <h2>Revenue split</h2>
             <div class="slider-container">
                 <div class="slider-group">
-                    <label class="step-label" for="step1Host">Step 1, until <span data-name="host">Host</span> reaches its minimum</label>
+                    <label class="step-label" for="step1Host">Step 1, until Host reaches its minimum</label>
                     <div class="percentage-labels">
-                        <span><span data-name="host">Host</span> share: <span id="step1HostValue">100</span>%</span>
-                        <span class="band-label"><span data-name="band">Band</span> share: <span id="step1BandValue">0</span>%</span>
+                        <span>Host share: <span id="step1HostValue">100</span>%</span>
+                        <span class="band-label">Band share: <span id="step1BandValue">0</span>%</span>
                     </div>
                     <input type="range" id="step1Host" value="100" min="0" max="100" class="slider">
                 </div>
                 <div class="slider-group">
-                    <label class="step-label" for="step2Host">Step 2, until <span data-name="band">Band</span> reaches its minimum</label>
+                    <label class="step-label" for="step2Host">Step 2, until Band reaches its minimum</label>
                     <div class="percentage-labels">
-                        <span><span data-name="host">Host</span> share: <span id="step2HostValue">0</span>%</span>
-                        <span class="band-label"><span data-name="band">Band</span> share: <span id="step2BandValue">100</span>%</span>
+                        <span>Host share: <span id="step2HostValue">0</span>%</span>
+                        <span class="band-label">Band share: <span id="step2BandValue">100</span>%</span>
                     </div>
                     <input type="range" id="step2Host" value="0" min="0" max="100" class="slider">
                 </div>
                 <div class="slider-group">
                     <label class="step-label" for="step3Host">Step 3, everything after</label>
                     <div class="percentage-labels">
-                        <span><span data-name="host">Host</span> share: <span id="step3HostValue">50</span>%</span>
-                        <span class="band-label"><span data-name="band">Band</span> share: <span id="step3BandValue">50</span>%</span>
+                        <span>Host share: <span id="step3HostValue">50</span>%</span>
+                        <span class="band-label">Band share: <span id="step3BandValue">50</span>%</span>
                     </div>
                     <input type="range" id="step3Host" value="50" min="0" max="100" class="slider">
                 </div>
@@ -695,11 +640,11 @@
                 <span class="result-value" id="totalRevenue">TBD</span>
             </div>
             <div class="result-row">
-                <span class="result-label"><span data-name="host">Host</span> receives</span>
+                <span class="result-label">Host receives</span>
                 <span class="result-value" id="hostReceives">TBD</span>
             </div>
             <div class="result-row">
-                <span class="result-label"><span data-name="band">Band</span> receives</span>
+                <span class="result-label">Band receives</span>
                 <span class="result-value" id="bandReceives">TBD</span>
             </div>
             <div class="result-row" id="hostVsMinimumRow">
@@ -715,10 +660,10 @@
                 <span class="result-value" id="surchargeRevenue">TBD</span>
             </div>
             <div class="result-row">
-                <span class="result-label">Cost of live music to <span data-name="host">Host</span></span>
+                <span class="result-label">Cost of live music to Host</span>
                 <span class="result-value" id="costOfLiveMusic">TBD</span>
             </div>
-            <p class="note">What <span data-name="band">Band</span> receives minus the surcharge revenue, assuming the same crowd would come without live music. A negative amount means the music pays for itself.</p>
+            <p class="note">What Band receives minus the surcharge revenue, assuming the same crowd would come without live music. A negative amount means the music pays for itself.</p>
 
             <h3>Crowd needed to reach minimum</h3>
             <table class="crowd-table">
@@ -731,12 +676,12 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <th scope="row"><span data-name="host">Host</span> reaches its minimum at a total of</th>
+                        <th scope="row">Host reaches its minimum at a total of</th>
                         <td id="hostCrowdSplit">TBD</td>
                         <td id="hostCrowdList">TBD</td>
                     </tr>
                     <tr>
-                        <th scope="row"><span data-name="band">Band</span> reaches its minimum at a total of</th>
+                        <th scope="row">Band reaches its minimum at a total of</th>
                         <td id="bandCrowdSplit">TBD</td>
                         <td id="bandCrowdList">TBD</td>
                     </tr>
@@ -749,21 +694,21 @@
                 <span class="result-value" id="combinedAboveMinimums">TBD</span>
             </div>
             <div class="result-row">
-                <span class="result-label"><span data-name="host">Host</span> share of it</span>
+                <span class="result-label">Host share of it</span>
                 <span class="result-value" id="hostShareAbove">TBD</span>
             </div>
             <div class="result-row">
-                <span class="result-label"><span data-name="band">Band</span> share of it</span>
+                <span class="result-label">Band share of it</span>
                 <span class="result-value" id="bandShareAbove">TBD</span>
             </div>
 
             <h3>Live music</h3>
             <div class="result-row">
-                <span class="result-label"><span data-name="host">Host</span> above minimum with live music</span>
+                <span class="result-label">Host above minimum with live music</span>
                 <span class="result-value" id="hostWithMusic">TBD</span>
             </div>
             <div class="result-row">
-                <span class="result-label"><span data-name="host">Host</span> above minimum without live music</span>
+                <span class="result-label">Host above minimum without live music</span>
                 <span class="result-value" id="hostWithoutMusic">TBD</span>
             </div>
             <div class="result-row" id="liveMusicEffectRow">
@@ -779,9 +724,6 @@
         const $ = id => document.getElementById(id);
 
         const inputs = {
-            event: $('event'),
-            hostName: $('hostName'),
-            bandName: $('bandName'),
             listPrice: $('listPrice'),
             bandMinimum: $('bandMinimum'),
             hostMinimum: $('hostMinimum'),
@@ -799,9 +741,6 @@
 
         // URL parameter for each input
         const urlParamMap = {
-            event: 'event',
-            host: 'hostName',
-            band: 'bandName',
             listPrice: 'listPrice',
             bandMinimum: 'bandMinimum',
             hostMinimum: 'hostMinimum',
@@ -816,7 +755,6 @@
             step3Host: 'step3Host'
         };
 
-        const TEXT_INPUTS = ['event', 'hostName', 'bandName'];
         const MONEY_INPUTS = ['listPrice', 'bandMinimum', 'hostMinimum', 'ticketPrice', 'ticketPriceNoMusic', 'additionalRevenue'];
         const COUNT_INPUTS = ['attendees', 'typicalAttendance'];
         // Results show TBD until all of these are filled in, as in the spreadsheet
@@ -859,20 +797,6 @@
             return REQUIRED_INPUTS.every(key => inputs[key].value !== '');
         }
 
-        // Names used in labels. Blank names show as "Host" and "Band".
-        function hostName() {
-            return inputs.hostName.value.trim() || 'Host';
-        }
-
-        function bandName() {
-            return inputs.bandName.value.trim() || 'Band';
-        }
-
-        function updateNames() {
-            document.querySelectorAll('[data-name="host"]').forEach(el => el.textContent = hostName());
-            document.querySelectorAll('[data-name="band"]').forEach(el => el.textContent = bandName());
-        }
-
         // Keep the slider under the chart on the number of attendees, within the venue capacity
         function syncAttendeesSlider() {
             attendeesSlider.max = getCapacity();
@@ -909,10 +833,6 @@
             for (const [urlParam, inputKey] of Object.entries(urlParamMap)) {
                 const value = urlParams.get(urlParam);
                 if (value === null) continue;
-                if (TEXT_INPUTS.includes(inputKey)) {
-                    inputs[inputKey].value = value;
-                    continue;
-                }
                 const cleaned = value.replace(/[$,%\s]/g, ''); // allow "$1,200" and "80%"
                 const numValue = Number(cleaned);
                 if (cleaned === '') {
@@ -935,9 +855,7 @@
 
             for (const [urlParam, inputKey] of Object.entries(urlParamMap)) {
                 const input = inputs[inputKey];
-                if (TEXT_INPUTS.includes(inputKey)) {
-                    if (input.value.trim() !== '') params.set(urlParam, input.value.trim());
-                } else if (input.value === '') {
+                if (input.value === '') {
                     params.set(urlParam, ''); // a blank box stays blank
                 } else if (inputKey === 'venueCapacity') {
                     params.set(urlParam, getCapacity());
@@ -1172,10 +1090,6 @@
 
         function calculate() {
             updateSliderFills();
-            updateNames();
-
-            const host = hostName();
-            const band = bandName();
 
             if (!inputsComplete()) {
                 ['totalRevenue', 'hostReceives', 'bandReceives', 'hostVsMinimum', 'bandVsMinimum',
@@ -1183,9 +1097,9 @@
                  'bandCrowdSplit', 'bandCrowdList', 'combinedAboveMinimums', 'hostShareAbove',
                  'bandShareAbove', 'hostWithMusic', 'hostWithoutMusic', 'liveMusicEffect'
                 ].forEach(id => setText(id, 'TBD'));
-                setText('hostVsMinimumLabel', host + ' vs. minimum');
-                setText('bandVsMinimumLabel', band + ' vs. minimum');
-                setText('liveMusicEffectLabel', 'Live music effect for ' + host);
+                setText('hostVsMinimumLabel', 'Host vs. minimum');
+                setText('bandVsMinimumLabel', 'Band vs. minimum');
+                setText('liveMusicEffectLabel', 'Live music effect for Host');
                 setText('liveMusicNote', '');
                 ['hostVsMinimumRow', 'bandVsMinimumRow', 'liveMusicEffectRow'].forEach(id => setRowColor(id, null));
                 return;
@@ -1201,8 +1115,8 @@
 
             const hostAbove = split.host - p.hostMinimum;
             const bandAbove = split.band - p.bandMinimum;
-            showVsMinimum('hostVsMinimum', host, hostAbove);
-            showVsMinimum('bandVsMinimum', band, bandAbove);
+            showVsMinimum('hostVsMinimum', 'Host', hostAbove);
+            showVsMinimum('bandVsMinimum', 'Band', bandAbove);
 
             const surcharge = p.attendees * (p.ticketPrice - p.ticketPriceNoMusic);
             setText('surchargeRevenue', formatCurrency(surcharge));
@@ -1227,10 +1141,10 @@
             const musicHelps = withMusic > withoutMusic - HALF_CENT;
             setText('hostWithMusic', formatCurrency(withMusic));
             setText('hostWithoutMusic', formatCurrency(withoutMusic));
-            setText('liveMusicEffectLabel', (musicHelps ? 'Live music adds for ' : 'Live music costs ') + host);
+            setText('liveMusicEffectLabel', musicHelps ? 'Live music adds for Host' : 'Live music costs Host');
             setText('liveMusicEffect', formatCurrency(Math.abs(withMusic - withoutMusic)));
             setRowColor('liveMusicEffectRow', musicHelps ? 'profit' : 'loss');
-            setText('liveMusicNote', 'Compares what ' + host + ' makes with ' + p.attendees + ' attendees at ' +
+            setText('liveMusicNote', 'Compares what Host makes with ' + p.attendees + ' attendees at ' +
                 formatCurrency(p.ticketPrice) + ' against ' + p.typicalAttendance + ' attendees at ' +
                 formatCurrency(p.ticketPriceNoMusic) + ' without live music.');
         }
@@ -1256,10 +1170,6 @@
             if (!revenueChart) return;
 
             const datasets = revenueChart.data.datasets;
-            datasets[0].label = hostName() + ' receives';
-            datasets[1].label = bandName() + ' receives';
-            datasets[2].label = hostName() + ' minimum';
-            datasets[3].label = bandName() + ' minimum';
             revenueChart.options.scales.x.max = getCapacity();
             revenueChart.options.scales.y.ticks.display = inputsComplete();
 
@@ -1337,10 +1247,10 @@
         function tooltipLabel(item) {
             const amount = tooltipAmount(item);
             switch (item.datasetIndex) {
-                case 0: return hostName() + ' receives: ' + formatWholeDollars(amount);
-                case 1: return bandName() + ' receives: ' + formatWholeDollars(amount);
+                case 0: return 'Host receives: ' + formatWholeDollars(amount);
+                case 1: return 'Band receives: ' + formatWholeDollars(amount);
             }
-            const name = item.datasetIndex === 2 ? hostName() : bandName();
+            const name = item.datasetIndex === 2 ? 'Host' : 'Band';
             return name + (isBelow(item) ? ' below minimum: ' : ' above minimum: ') + formatWholeDollars(Math.abs(amount));
         }
 
@@ -1363,7 +1273,8 @@
             Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
             Chart.defaults.font.size = 14;
 
-            const line = (color, minimum) => ({
+            const line = (label, color, minimum) => ({
+                label,
                 data: [],
                 borderColor: color,
                 backgroundColor: minimum ? 'transparent' : color,
@@ -1381,7 +1292,12 @@
                 plugins: [attendeesLinePlugin],
                 data: {
                     labels: [],
-                    datasets: [line('#23707e', false), line('#b65540', false), line('#23707e', true), line('#b65540', true)]
+                    datasets: [
+                        line('Host receives', '#23707e', false),
+                        line('Band receives', '#b65540', false),
+                        line('Host minimum', '#23707e', true),
+                        line('Band minimum', '#b65540', true)
+                    ]
                 },
                 options: {
                     animation: false, // so the chart and attendees line never lag behind the controls
