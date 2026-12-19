@@ -527,13 +527,13 @@
                 <h3>Results</h3>
 
                 <ul>
-                    <li><strong>Above or below minimum</strong>: how far each side's amount is from its minimum.</li>
+                    <li><strong>Above or below minimum</strong>: how far each side's amount is from their minimum.</li>
                     <li><strong>Live music surcharge revenue</strong>: the number of attendees times the difference between the two ticket prices.</li>
                     <li><strong>Cost of live music to Host</strong>: what the band receives minus the surcharge revenue, assuming the same crowd would come without live music. A negative amount means the music pays for itself.</li>
-                    <li><strong>Crowd needed to reach minimum</strong>: the total number of attendees each side needs to reach its minimum, with the revenue split and with the list price.</li>
+                    <li><strong>Crowd needed to reach minimum</strong>: the total number of attendees each side needs to reach their minimum, with the revenue split and with the list price.</li>
                     <li><strong>Once both sides reach their minimums</strong>: how the money above both minimums is shared.</li>
                     <li><strong>Live music</strong>: compares what hosts make with live music at the number of attendees against the typical attendance at the lower ticket price.</li>
-                    <li><strong>Risk</strong>: crowds vary, so this weighs every likely crowd size, assuming the actual crowd varies by about 25% around the number of attendees. It shows how often each side ends below its minimum, and how far above or below it each side comes out on average.</li>
+                    <li><strong>Risk</strong>: crowds vary, so this weighs every likely crowd size, assuming the actual crowd varies by about 25% around the number of attendees. It shows how often each side ends below their minimum, and how far above or below it each side comes out on average.</li>
                 </ul>
 
                 <h3>URL parameters and sharing</h3>
@@ -601,7 +601,7 @@
             <h2>Revenue split</h2>
             <div class="slider-container">
                 <div class="slider-group">
-                    <label class="step-label" for="step1Host">Step 1, until Host reaches its minimum</label>
+                    <label class="step-label" for="step1Host">Step 1, until Host reaches their minimum</label>
                     <div class="percentage-labels">
                         <span>Host share: <span id="step1HostValue">100</span>%</span>
                         <span class="band-label">Band share: <span id="step1BandValue">0</span>%</span>
@@ -680,7 +680,7 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <th scope="row">Host reaches its minimum at a total of</th>
+                        <th scope="row">Host reaches their minimum at a total of</th>
                         <td id="hostCrowdSplit">TBD</td>
                         <td id="hostCrowdList">TBD</td>
                     </tr>
@@ -735,7 +735,7 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <th scope="row">Host ends below its minimum on</th>
+                        <th scope="row">Host ends below their minimum on</th>
                         <td id="hostRiskSplit">TBD</td>
                         <td id="hostRiskList">TBD</td>
                     </tr>
@@ -1059,7 +1059,7 @@
         }
 
         // Most revenue Step 1 can take (Calculation tab E6). Infinity is the sheet's "No limit":
-        // if the host gets nothing in Step 1, it never reaches its minimum.
+        // if the host gets nothing in Step 1, they never reach their minimum.
         function step1Limit(p) {
             return p.hostMinimum > 0 ? p.hostMinimum / p.step1Host : 0;
         }
@@ -1092,7 +1092,7 @@
             return Math.ceil(Math.round((revenue - p.additionalRevenue) / p.ticketPrice * 1e6) / 1e6);
         }
 
-        // Revenue at which the host reaches its minimum with the split, or null if never
+        // Revenue at which the host reaches their minimum with the split, or null if never
         function hostMinimumRevenue(p) {
             if (p.hostMinimum <= 0) return 0;
             return p.step1Host > 0 ? p.hostMinimum / p.step1Host : null;
@@ -1275,11 +1275,11 @@
             const dollars = amount => formatSignedDollars(Math.abs(amount)).replace('+', '');
             const bandAverage = Math.round(r.bandAverageSplit);
             const riskShifts = r.hostBelowList - r.hostBelowSplit >= 0.01 && r.bandBelowSplit >= 0.01;
-            const listSentence = 'With the ' + dollars(p.listPrice) + ' list price, Host ends below its minimum on ' +
+            const listSentence = 'With the ' + dollars(p.listPrice) + ' list price, Host ends below their minimum on ' +
                 formatShareOfNights(r.hostBelowList) +
                 (r.bandBelowList ? ', and Band is always paid less than its minimum.' : ', while Band is always paid at least its minimum.');
             const splitSentence = 'With the revenue split, ' + (riskShifts ? 'the risk shifts toward Band: ' : '') +
-                'Host ends below its minimum on ' + formatShareOfNights(r.hostBelowSplit) +
+                'Host ends below their minimum on ' + formatShareOfNights(r.hostBelowSplit) +
                 ', and Band on ' + formatShareOfNights(r.bandBelowSplit) + '.';
             const averageSentence = bandAverage === 0
                 ? 'On average, Band lands right at its minimum.'
