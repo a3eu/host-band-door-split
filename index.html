@@ -1275,7 +1275,7 @@
             const dollars = amount => formatSignedDollars(Math.abs(amount)).replace('+', '');
             const bandAverage = Math.round(r.bandAverageSplit);
             const riskShifts = r.hostBelowList - r.hostBelowSplit >= 0.01 && r.bandBelowSplit >= 0.01;
-            const listSentence = 'With the ' + dollars(p.listPrice) + ' list price, Host ends below their minimum on ' +
+            const listSentence = 'With the currently entered numbers and the fixed-price model, Host ends below their minimum on ' +
                 formatShareOfNights(r.hostBelowList) +
                 (r.bandBelowList ? ', and Band is always paid less than its minimum.' : ', while Band is always paid at least its minimum.');
             const splitSentence = 'With the revenue split, ' + (riskShifts ? 'the risk shifts toward Band: ' : '') +
