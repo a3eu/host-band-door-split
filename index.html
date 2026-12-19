@@ -476,28 +476,30 @@
                 <button type="button" class="help-close" id="helpClose" aria-label="Close help">×</button>
                 <h3 id="helpTitle">Door Split Worksheet Help</h3>
 
-                <p>This worksheet compares two ways to pay a band for a live-music event:</p>
+                <p>This worksheet compares two ways to pay a band for a live-music night:</p>
                 <ul>
-                    <li><strong>Revenue split:</strong> the door is shared in three steps, so the host and the band share the risk.</li>
-                    <li><strong>List price:</strong> the host pays the band a fixed fee, the traditional way.</li>
+                    <li><strong>Revenue split:</strong> the door is shared in three steps, so hosts and the band share each night's risk and its upside.</li>
+                    <li><strong>List price:</strong> hosts pay the band a fixed fee, the traditional way, and carry all the risk.</li>
                 </ul>
-                <p>Results show TBD until every number is filled in.</p>
+                <p>Our aim is simple: a slow night shouldn't sink either side, and a good night should reward both.</p>
 
                 <h3>Minimums</h3>
 
-                <p>Both the host and the band should be compensated fairly. Each side names a minimum: the least it needs from the event. It can be its actual costs or any amount it is comfortable sharing.</p>
+                <p>Live-music nights should work for organizers and musicians alike. Each side names a minimum: the least they need from the night. It can be real costs or simply a number each side is comfortable with.</p>
 
                 <p>The band's minimum covers musician pay, sound, transportation, etc. In the current market, bands often discount it (for example, by not charging extra for acting as sound engineer, a $200–500 value). It is often the "union" minimum pay per musician times the number of musicians.</p>
 
                 <p>The host's minimum covers room rental, advertising, DJ fee, food, the organizer's time, etc. It should be a reasonable estimate: inflating it moves risk onto the band beyond what the band can take on.</p>
 
-                <p>With a list price, the host takes all the risk and pays the band's fee however many people come. Hosts often lose money on live-music events and hope to make it up from other events.</p>
+                <p>With a fixed-price model, hosts carry all the risk: they owe the band the same amount whether 20 people come or 200. Many hosts lose money on live-music nights and hope to make it up from other events.</p>
 
-                <p>With the revenue split, there is no fixed fee and the host reaches its minimum first. The band shares the risk and may get less than its minimum at a typical crowd. In exchange, both sides make money when attendance is better than expected.</p>
+                <p>With the revenue split, there is no fixed fee, and hosts reach their minimum first. The band shares the risk and may get less than its minimum on a slow or average night. In exchange, everything past both minimums is shared, so a good night rewards both sides.</p>
+
+                <p>We are fortunate to be able to co-sponsor some events from our nonprofit fund, built through our own fundraising. To keep that support going, we need to spend it carefully and share in the extra revenue that the occasional strong night brings.</p>
 
                 <h3>The three steps</h3>
 
-                <p><strong>Step 1</strong> lasts until the host reaches its minimum. The revenue is shared according to the Step 1 shares.</p>
+                <p><strong>Step 1</strong> lasts until hosts reach their minimum. The revenue is shared according to the Step 1 shares. Room, staff and promotion are covered first.</p>
 
                 <p><strong>Step 2</strong> lasts until the band reaches its minimum, with the Step 2 shares. If the revenue runs out during Step 2, the band gets less than its minimum.</p>
 
@@ -506,12 +508,12 @@
                 <h3>Fields</h3>
 
                 <ol>
-                    <li><strong>List price for the band</strong>: the band's usual fixed fee, for comparison.</li>
-                    <li><strong>Minimum for the band</strong> and <strong>Minimum for the host</strong>: the least each side needs from the event.</li>
+                    <li><strong>List price for Band</strong>: the band's usual fixed fee, for comparison.</li>
+                    <li><strong>Minimum for Band</strong> and <strong>Minimum for Host</strong>: the least each side needs from the night.</li>
                     <li><strong>Ticket price</strong>: the price of one ticket with live music.</li>
-                    <li><strong>Ticket price without live music</strong>: what the host would charge without a band.</li>
+                    <li><strong>Ticket price without live music</strong>: what hosts would charge without a band.</li>
                     <li><strong>Number of attendees</strong>: the crowd to calculate for. The slider under the chart changes it too.</li>
-                    <li><strong>Typical attendance without live music</strong>: the crowd the host usually gets without a band.</li>
+                    <li><strong>Typical attendance without live music</strong>: the crowd hosts usually get without a band.</li>
                     <li><strong>Additional revenue expected (sponsorship, concessions, etc.)</strong>: money that comes in besides tickets.</li>
                     <li><strong>Venue capacity (sets the chart's range)</strong>: the chart and the attendees slider go up to this number.</li>
                     <li><strong>Revenue split</strong>: the host's share in each step. The band gets the rest.</li>
@@ -522,19 +524,19 @@
                 <ul>
                     <li><strong>Above or below minimum</strong>: how far each side's amount is from its minimum.</li>
                     <li><strong>Live music surcharge revenue</strong>: the number of attendees times the difference between the two ticket prices.</li>
-                    <li><strong>Cost of live music to the host</strong>: what the band receives minus the surcharge revenue, assuming the same crowd would come without live music. A negative amount means the music pays for itself.</li>
+                    <li><strong>Cost of live music to Host</strong>: what the band receives minus the surcharge revenue, assuming the same crowd would come without live music. A negative amount means the music pays for itself.</li>
                     <li><strong>Crowd needed to reach minimum</strong>: the total number of attendees each side needs to reach its minimum, with the revenue split and with the list price.</li>
                     <li><strong>Once both sides reach their minimums</strong>: how the money above both minimums is shared.</li>
-                    <li><strong>Live music</strong>: compares what the host makes with live music at the number of attendees against the typical attendance at the lower ticket price.</li>
+                    <li><strong>Live music</strong>: compares what hosts make with live music at the number of attendees against the typical attendance at the lower ticket price.</li>
                 </ul>
 
-                <h3>URL Parameters and Sharing</h3>
+                <h3>URL parameters and sharing</h3>
 
                 <p>You can share specific scenarios by using URL parameters. The following parameters are supported:</p>
                 <ul>
-                    <li><strong>listPrice</strong> - List price for the band ($)</li>
-                    <li><strong>bandMinimum</strong> - Minimum for the band ($)</li>
-                    <li><strong>hostMinimum</strong> - Minimum for the host ($)</li>
+                    <li><strong>listPrice</strong> - List price for Band ($)</li>
+                    <li><strong>bandMinimum</strong> - Minimum for Band ($)</li>
+                    <li><strong>hostMinimum</strong> - Minimum for Host ($)</li>
                     <li><strong>ticketPrice</strong> - Ticket price ($)</li>
                     <li><strong>ticketPriceNoMusic</strong> - Ticket price without live music ($)</li>
                     <li><strong>attendees</strong> - Number of attendees</li>
