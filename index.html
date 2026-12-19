@@ -284,6 +284,11 @@
             color: var(--loss);
         }
 
+        .risk-summary {
+            margin: 0 0 16px;
+            line-height: 1.5;
+        }
+
         .note {
             font-size: 14px;
             font-style: italic;
@@ -528,6 +533,7 @@
                     <li><strong>Crowd needed to reach minimum</strong>: the total number of attendees each side needs to reach its minimum, with the revenue split and with the list price.</li>
                     <li><strong>Once both sides reach their minimums</strong>: how the money above both minimums is shared.</li>
                     <li><strong>Live music</strong>: compares what hosts make with live music at the number of attendees against the typical attendance at the lower ticket price.</li>
+                    <li><strong>Risk</strong>: crowds vary, so this weighs every likely crowd size, assuming the actual crowd varies by about 25% around the number of attendees. It shows how often each side ends below its minimum, and how far above or below it each side comes out on average.</li>
                 </ul>
 
                 <h3>URL parameters and sharing</h3>
@@ -714,6 +720,43 @@
                 <span class="result-value" id="liveMusicEffect">TBD</span>
             </div>
             <p class="note" id="liveMusicNote"></p>
+        </div>
+
+        <div class="final-results">
+            <h2>Risk</h2>
+            <p class="risk-summary" id="riskSummary">Fill in every number to see the risk.</p>
+            <table class="crowd-table">
+                <thead>
+                    <tr>
+                        <td></td>
+                        <th scope="col">Revenue split</th>
+                        <th scope="col">List price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Host ends below its minimum on</th>
+                        <td id="hostRiskSplit">TBD</td>
+                        <td id="hostRiskList">TBD</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Band ends below its minimum on</th>
+                        <td id="bandRiskSplit">TBD</td>
+                        <td id="bandRiskList">TBD</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Host vs. minimum, on average</th>
+                        <td id="hostAverageSplit">TBD</td>
+                        <td id="hostAverageList">TBD</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Band vs. minimum, on average</th>
+                        <td id="bandAverageSplit">TBD</td>
+                        <td id="bandAverageList">TBD</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="note" id="riskNote"></p>
         </div>
     </div>
 
@@ -1100,6 +1143,7 @@
                 setText('liveMusicEffectLabel', 'Live music effect for Host');
                 setText('liveMusicNote', '');
                 ['hostVsMinimumRow', 'bandVsMinimumRow', 'liveMusicEffectRow'].forEach(id => setRowColor(id, null));
+                showRisk(null);
                 return;
             }
 
@@ -1145,6 +1189,108 @@
             setText('liveMusicNote', 'Compares what Host makes with ' + p.attendees + ' attendees at ' +
                 formatCurrency(p.ticketPrice) + ' against ' + p.typicalAttendance + ' attendees at ' +
                 formatCurrency(p.ticketPriceNoMusic) + ' without live music.');
+
+            showRisk(p);
+        }
+
+        // Risk: the actual crowd varies around the number of attendees entered.
+        // One standard deviation is 25% of it, so about two nights in three land within 25%.
+        const ATTENDANCE_UNCERTAINTY = 0.25;
+
+        // Standard normal CDF (Abramowitz and Stegun 7.1.26)
+        function normalCdf(z) {
+            const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+            const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2);
+            return z < 0 ? (1 - y) / 2 : (1 + y) / 2;
+        }
+
+        // Weigh every crowd size by how likely it is, and average over them
+        function riskFor(p) {
+            const mean = p.attendees;
+            const sd = mean * ATTENDANCE_UNCERTAINTY;
+            const top = Math.ceil(mean + 5 * sd);
+            const sum = { weight: 0, hostBelowSplit: 0, hostBelowList: 0, bandBelowSplit: 0, hostSplit: 0, bandSplit: 0, hostList: 0 };
+            for (let crowd = 0; crowd <= top; crowd++) {
+                // A crowd of 0 also takes the whole tail below zero
+                const weight = sd > 0
+                    ? normalCdf((crowd + 0.5 - mean) / sd) - (crowd > 0 ? normalCdf((crowd - 0.5 - mean) / sd) : 0)
+                    : (crowd === mean ? 1 : 0);
+                if (weight <= 0) continue;
+                const revenue = revenueFor(crowd, p);
+                const split = splitRevenue(revenue, p);
+                const hostWithListPrice = revenue - p.listPrice;
+                sum.weight += weight;
+                if (split.host < p.hostMinimum - HALF_CENT) sum.hostBelowSplit += weight;
+                if (hostWithListPrice < p.hostMinimum - HALF_CENT) sum.hostBelowList += weight;
+                if (split.band < p.bandMinimum - HALF_CENT) sum.bandBelowSplit += weight;
+                sum.hostSplit += weight * split.host;
+                sum.bandSplit += weight * split.band;
+                sum.hostList += weight * hostWithListPrice;
+            }
+            return {
+                hostBelowSplit: sum.hostBelowSplit / sum.weight,
+                hostBelowList: sum.hostBelowList / sum.weight,
+                bandBelowSplit: sum.bandBelowSplit / sum.weight,
+                bandBelowList: p.listPrice < p.bandMinimum - HALF_CENT ? 1 : 0,
+                hostAverageSplit: sum.hostSplit / sum.weight - p.hostMinimum,
+                bandAverageSplit: sum.bandSplit / sum.weight - p.bandMinimum,
+                hostAverageList: sum.hostList / sum.weight - p.hostMinimum,
+                bandAverageList: p.listPrice - p.bandMinimum
+            };
+        }
+
+        function formatShareOfNights(fraction) {
+            if (fraction > 0 && fraction < 0.005) return 'under 1% of nights';
+            if (fraction < 1 && fraction > 0.995) return 'over 99% of nights';
+            return formatPercent(fraction) + ' of nights';
+        }
+
+        // Whole dollars with a sign: an average to the cent would suggest false precision
+        function formatSignedDollars(amount) {
+            const rounded = Math.round(amount);
+            const text = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Math.abs(rounded));
+            return rounded > 0 ? '+' + text : rounded < 0 ? '−' + text : text;
+        }
+
+        function showRisk(p) {
+            const cells = ['hostRiskSplit', 'hostRiskList', 'bandRiskSplit', 'bandRiskList',
+                           'hostAverageSplit', 'hostAverageList', 'bandAverageSplit', 'bandAverageList'];
+            if (!p) {
+                cells.forEach(id => setText(id, 'TBD'));
+                setText('riskSummary', 'Fill in every number to see the risk.');
+                setText('riskNote', '');
+                return;
+            }
+
+            const r = riskFor(p);
+            setText('hostRiskSplit', formatShareOfNights(r.hostBelowSplit));
+            setText('hostRiskList', formatShareOfNights(r.hostBelowList));
+            setText('bandRiskSplit', formatShareOfNights(r.bandBelowSplit));
+            setText('bandRiskList', formatShareOfNights(r.bandBelowList));
+            setText('hostAverageSplit', formatSignedDollars(r.hostAverageSplit));
+            setText('hostAverageList', formatSignedDollars(r.hostAverageList));
+            setText('bandAverageSplit', formatSignedDollars(r.bandAverageSplit));
+            setText('bandAverageList', formatSignedDollars(r.bandAverageList));
+
+            const bandAverage = Math.round(r.bandAverageSplit);
+            const bandTakesRisk = r.hostBelowList - r.hostBelowSplit >= 0.01 && r.bandBelowSplit >= 0.01;
+            setText('riskSummary',
+                'Crowds vary from night to night. With the revenue split, Host ends below its minimum on ' +
+                formatShareOfNights(r.hostBelowSplit) + ', compared with ' + formatShareOfNights(r.hostBelowList) +
+                ' with the ' + formatSignedDollars(p.listPrice).replace('+', '') + ' list price. ' +
+                (bandTakesRisk ? 'In exchange, Band takes on some of that risk: it' : 'Band') +
+                ' ends below its minimum on ' + formatShareOfNights(r.bandBelowSplit) +
+                (bandAverage === 0 ? ', and on average lands right at it.' :
+                    (bandTakesRisk && bandAverage > 0 ? ', but' : ', and') + ' on average comes out ' +
+                    formatSignedDollars(Math.abs(bandAverage)).replace('+', '') + (bandAverage > 0 ? ' above it.' : ' below it.')));
+
+            const low = Math.round(p.attendees * (1 - ATTENDANCE_UNCERTAINTY));
+            const high = Math.round(p.attendees * (1 + ATTENDANCE_UNCERTAINTY));
+            setText('riskNote', p.attendees === 0
+                ? 'With 0 attendees entered, there is no crowd to vary.'
+                : 'Assumes the actual crowd varies by about 25% around the ' + p.attendees +
+                  ' attendees entered: about two nights in three land between ' + low + ' and ' + high +
+                  ' attendees, and a few land further out.');
         }
 
         // "Name above minimum" in green or "Name below minimum" in red, with the amount shown without a minus
