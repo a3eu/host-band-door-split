@@ -532,7 +532,7 @@
                     <li><strong>Cost of live music to Host</strong>: what the band receives minus the surcharge revenue, assuming the same crowd would come without live music. A negative amount means the music pays for itself.</li>
                     <li><strong>Crowd needed to reach minimum</strong>: the total number of attendees each side needs to reach their minimum, under the Revenue Split Calculation and the Traditional Guarantee Calculation.</li>
                     <li><strong>Once both sides reach their minimums</strong>: how the money above both minimums is shared.</li>
-                    <li><strong>Live music</strong>: compares what hosts make with live music at the number of attendees against the typical attendance at the lower ticket price.</li>
+                    <li><strong>Live music</strong>: compares what hosts make with live music at the number of attendees against the typical attendance at the lower ticket price. The per-person line divides that difference by the number of attendees.</li>
                     <li><strong>Risk</strong>: crowds vary, so this weighs every likely crowd size, assuming the actual crowd varies by about 25% around the number of attendees. It shows how often each side ends below their minimum, and how far above or below it each side comes out on average.</li>
                 </ul>
 
@@ -718,6 +718,10 @@
             <div class="result-row" id="liveMusicEffectRow">
                 <span class="result-label" id="liveMusicEffectLabel">Live music effect for Host</span>
                 <span class="result-value" id="liveMusicEffect">TBD</span>
+            </div>
+            <div class="result-row" id="liveMusicPerPersonRow">
+                <span class="result-label" id="liveMusicPerPersonLabel">Live music cost per person</span>
+                <span class="result-value" id="liveMusicPerPerson">TBD</span>
             </div>
             <p class="note" id="liveMusicNote"></p>
         </div>
@@ -1136,13 +1140,14 @@
                 ['totalRevenue', 'hostReceives', 'bandReceives', 'hostVsMinimum', 'bandVsMinimum',
                  'surchargeRevenue', 'costOfLiveMusic', 'hostCrowdSplit', 'hostCrowdList',
                  'bandCrowdSplit', 'bandCrowdList', 'combinedAboveMinimums', 'hostShareAbove',
-                 'bandShareAbove', 'hostWithMusic', 'hostWithoutMusic', 'liveMusicEffect'
+                 'bandShareAbove', 'hostWithMusic', 'hostWithoutMusic', 'liveMusicEffect', 'liveMusicPerPerson'
                 ].forEach(id => setText(id, 'TBD'));
                 setText('hostVsMinimumLabel', 'Host vs. minimum');
                 setText('bandVsMinimumLabel', 'Band vs. minimum');
                 setText('liveMusicEffectLabel', 'Live music effect for Host');
+                setText('liveMusicPerPersonLabel', 'Live music cost per person');
                 setText('liveMusicNote', '');
-                ['hostVsMinimumRow', 'bandVsMinimumRow', 'liveMusicEffectRow'].forEach(id => setRowColor(id, null));
+                ['hostVsMinimumRow', 'bandVsMinimumRow', 'liveMusicEffectRow', 'liveMusicPerPersonRow'].forEach(id => setRowColor(id, null));
                 showRisk(null);
                 return;
             }
@@ -1186,6 +1191,11 @@
             setText('liveMusicEffectLabel', musicHelps ? 'Live music adds for Host' : 'Live music costs Host');
             setText('liveMusicEffect', formatCurrency(Math.abs(withMusic - withoutMusic)));
             setRowColor('liveMusicEffectRow', musicHelps ? 'profit' : 'loss');
+            setText('liveMusicPerPersonLabel', musicHelps ? 'Live music adds per person' : 'Live music cost per person');
+            setText('liveMusicPerPerson', p.attendees > 0
+                ? formatCurrency(Math.abs(withMusic - withoutMusic) / p.attendees)
+                : 'No attendees');
+            setRowColor('liveMusicPerPersonRow', musicHelps ? 'profit' : 'loss');
             setText('liveMusicNote', 'Compares what Host makes with ' + p.attendees + ' attendees at ' +
                 formatCurrency(p.ticketPrice) + ' against ' + p.typicalAttendance + ' attendees at ' +
                 formatCurrency(p.ticketPriceNoMusic) + ' without live music.');
